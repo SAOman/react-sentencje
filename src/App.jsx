@@ -9,6 +9,10 @@ function dodaj(tekst) {
 const nowa = { id: Date.now(), tekst: tekst };
 setLista([nowa, ...lista]);
 }
+function usun(id) {
+setLista(lista.filter((s) => s.id !== id));
+}
+<ListaSentencji lista={lista} onUsun={usun} />
   return (
     <main>
       <h1>Sentencje</h1>
