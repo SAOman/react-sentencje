@@ -4,14 +4,21 @@ import { useEffect, useState } from 'react';
 
 function App() {
   const [lista, setLista] = useState([]);
+  const [status, setStatus] = useState('wczytywanie');
 useEffect(() => {
-  async function wczytaj() {
-    const odpowiedz = await fetch('/sentencje.json');
-    const dane = await odpowiedz.json();
-    setLista(dane);
-  }
-  wczytaj();
-}, [])
+async function wczytaj() {
+try {
+const odpowiedz = await fetch('/sentencje.json');
+const dane = await odpowiedz.json();
+setLista(dane);
+setStatus('gotowe');
+} catch (blad) {
+console.error(blad);
+setStatus('blad');
+}
+}
+wczytaj();
+}, []);
 function dodaj(tekst) {
 const nowa = { id: Date.now(), tekst: tekst };
 setLista([nowa, ...lista]);
@@ -24,7 +31,9 @@ setLista(lista.filter((s) => s.id !== id));
     <main>
       <h1>Sentencje</h1>
       <Formularz onDodaj={dodaj} />
-      <ListaSentencji lista={lista} />
+      {status === 'wczytywanie' && <p>Wczytywanie…</p>}
+{status === 'blad' && <p className="blad">Nie udało się wczytać sentencji.</p>}
+{status === 'gotowe' && <ListaSentencji lista={lista} />}
     </main>
   );
 }
